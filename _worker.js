@@ -48,7 +48,7 @@ const Version = '1.0', Build = '2026-12-28 18:39:25';
 /* ------------------------------ 1. 常量 ------------------------------ */
 
 const DEFAULT_RAW_BASE =
-    "https://raw.githubusercontent.com/CMToolbox/Warp.yaml/refs/heads/main/admin";
+    "https://raw.githubusercontent.com/Merlin111333/WARP.yaml/refs/heads/main/admin";
 
 // 注册入口：路径前缀与 api.cloudflareclient.com 上的版本路径一一对应。
 // 每次注册 API 调用都会先随机打乱这些入口的顺序（见 regProxyOrder），
@@ -1203,7 +1203,7 @@ function 随机SNI域名() {
 // 说明：ipv6 等全局字段由下方 MIHOMO_TEMPLATE 决定；CFG.enableIpv6 只控制节点内的 ipv6: 字段，
 // 打开它时需把模板里的 ipv6: false 同步改成 true。
 const CFG = {
-    mtu: 1420,
+    mtu: 1400,
     dns: ["1.1.1.1"],
     masquePort: 443,
     enableIpv6: false,
@@ -1504,6 +1504,7 @@ proxy-groups:
     url: "https://www.gstatic.com/generate_204"
     interval: 60
     tolerance: 20
+    lazy: true
     proxies: [__NODE_NAMES__]
   # 住宅落地出口：默认首项（0 号）固定「🚀 节点选择」= 不追加落地（沿用 🚀 节点选择 的结果，保持原行为）；
   # 其余成员按「国家代码升序 → 住宅优先于机房 → 序号数值升序」排序后再添加（避免多国节点交错）；
