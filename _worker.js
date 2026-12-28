@@ -48,7 +48,7 @@ const Version = '1.0', Build = '2026-12-28 18:39:25';
 /* ------------------------------ 1. 常量 ------------------------------ */
 
 const DEFAULT_RAW_BASE =
-    "https://raw.githubusercontent.com/Merlin111333/WARP.yaml/refs/heads/main/admin";
+    "https://raw.githubusercontent.com/CMToolbox/Warp.yaml/refs/heads/main/admin";
 
 // 注册入口：路径前缀与 api.cloudflareclient.com 上的版本路径一一对应。
 // 每次注册 API 调用都会先随机打乱这些入口的顺序（见 regProxyOrder），
@@ -1203,8 +1203,8 @@ function 随机SNI域名() {
 // 说明：ipv6 等全局字段由下方 MIHOMO_TEMPLATE 决定；CFG.enableIpv6 只控制节点内的 ipv6: 字段，
 // 打开它时需把模板里的 ipv6: false 同步改成 true。
 const CFG = {
-    mtu: 1400,
-    dns: ["1.1.1.1"],
+    mtu: 1280,
+    dns: ["1.1.1.1", "8.8.8.8"],
     masquePort: 443,
     enableIpv6: false,
     // AWG 混淆参数（jc/jmin/jmax/i1）不写死全局值：见 awgObfsOption()，按设备私钥 + 端点派生。
@@ -1228,17 +1228,26 @@ const CFG = {
     endpoints: {
         AmneziaWG: {
             ips: [
-                "8.39.214.0/24",
-                "8.39.204.0/24",
                 "8.6.112.0/24",
+                "8.34.70.0/24",
+                "8.34.146.0/24",
+                "8.35.211.0/24",
+                "8.39.125.0/24",
+                "8.39.204.0/24",
+                "8.39.214.0/24",
+                "8.47.69.0/24",
                 "162.159.192.0/24",
                 "162.159.193.0/24",
+                "162.159.195.0/24",
                 "188.114.96.0/24",
+                "188.114.97.0/24",
+                "188.114.98.0/24",
+                "188.114.99.0/24",
             ],
 
             // IPv6 补充端点（复用下方 ports）：仅当订阅请求来源是 IPv6 时追加；非 IPv6 请求完全不使用。
             ipv6s: ["2606:4700:d0::/48", "2606:4700:d1::/48"],
-            ports: [2408, 4500, 500],
+            ports: [2408, 500, 1701, 4500],
         },
         // 老的共享字段：保持原值不改，旧部署 / 旧 ips.json 与 H3 缺省继续使用。
         MASQUE: {
@@ -1249,13 +1258,13 @@ const CFG = {
                 "2606:4700:104::1",
                 "2606:4700:104::2",
             ],
-            ports: [443, 8443],
+            ports: [443, 500, 1701, 4500, 4443, 8443, 8095],
         },
         // 新增字段：单独控制 MASQUE over HTTP/2（实测 198/199 两段除 .1 外均可用的区段）。
         MASQUE_H2: {
             ips: ["162.159.198.0/24", "162.159.199.0/24"],
             ipv6s: ["2606:4700:103::/48", "2606:4700:104::/48"],
-            ports: [443, 8443],
+            ports: [443, 500, 1701, 4500, 4443, 8443, 8095],
         },
     },
 };
@@ -1502,9 +1511,8 @@ proxy-groups:
   - name: "⚡ 自动选择"
     type: url-test
     url: "https://www.gstatic.com/generate_204"
-    interval: 60
-    tolerance: 20
-    lazy: true
+    interval: 150
+    tolerance: 50
     proxies: [__NODE_NAMES__]
   # 住宅落地出口：默认首项（0 号）固定「🚀 节点选择」= 不追加落地（沿用 🚀 节点选择 的结果，保持原行为）；
   # 其余成员按「国家代码升序 → 住宅优先于机房 → 序号数值升序」排序后再添加（避免多国节点交错）；
@@ -2382,7 +2390,7 @@ function GetAmneziaWG(dev, endpoint, name = PROTOCOL_AWG) {
         public-key: "${dev.serverPublicKey || WG_SERVER_PUBLIC_KEY}"
         reserved: [${reserved}]
         allowed-ips: ${allowed}
-        persistent-keepalive: 15
+        persistent-keepalive: 25
     amnezia-wg-option: ${awgObfsOption(dev, target)}
     mtu: ${CFG.mtu}
     udp: true
